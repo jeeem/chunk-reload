@@ -65,3 +65,14 @@ test("detects Turbopack Failed to load chunk errors without matching unrelated e
   assert.equal(isChunkLoadFailure(new Error("Failed to fetch")), false);
   assert.equal(isChunkLoadFailure(new TypeError()), false);
 });
+
+test("returns false without throwing for null, primitives, plain objects, and self-referential wrappers", () => {
+  const selfRef: Record<string, unknown> = {};
+  selfRef.error = selfRef;
+  selfRef.reason = selfRef;
+  selfRef.payload = selfRef;
+
+  for (const input of [null, undefined, 0, 42, true, false, "", {}, { code: 500 }, selfRef]) {
+    assert.equal(isChunkLoadFailure(input), false);
+  }
+});
