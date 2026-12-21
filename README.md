@@ -27,10 +27,23 @@ Import it once at the top of your client entry point:
   "use client"
   import "chunk-reload/install"
   ```
+- **React component cleanup (`useEffect`, including StrictMode):**
+  ```tsx
+  import { useEffect } from "react"
+  import { installChunkReload } from "chunk-reload"
+
+  export function ChunkReloadListener() {
+    useEffect(() => installChunkReload(), [])
+    return null
+  }
+  ```
 
 Common error messages this handles:
 - `TypeError: Failed to fetch dynamically imported module`
+- `TypeError: error loading dynamically imported module`
 - `ChunkLoadError: Loading chunk`
+- `Loading CSS chunk`
+- `Failed to load chunk`
 - `Importing a module script failed`
 - `Unable to preload CSS for`
 
