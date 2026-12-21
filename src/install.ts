@@ -15,23 +15,39 @@ declare global {
 }
 
 let installed = false;
+let activeUninstall: () => void = () => {};
 
-export function installChunkReload(options?: ChunkReloadOptions): void {
-  if (typeof window === "undefined") return;
-  if (installed) return;
+export function installChunkReload(options?: ChunkReloadOptions): () => void {
+  if (typeof window === "undefined") return () => {};
+  if (installed) return activeUninstall;
   installed = true;
 
-  window.addEventListener("error", (event) => {
+  const onError = (event: ErrorEvent) => {
     reloadOnce(event.error ?? event.message, options);
-  });
-
-  window.addEventListener("unhandledrejection", (event) => {
+  };
+  const onRejection = (event: PromiseRejectionEvent) => {
     reloadOnce(event.reason, options);
-  });
-
-  window.addEventListener("vite:preloadError", (event) => {
+  };
+  const onPreloadError = (event: Event) => {
     reloadOnce(event, options);
-  });
+  };
+
+  window.addEventListener("error", onError);
+  window.addEventListener("unhandledrejection", onRejection);
+  window.addEventListener("vite:preloadError", onPreloadError);
+
+  let removed = false;
+  const uninstall = () => {
+    if (removed) return;
+    removed = true;
+    window.removeEventListener("error", onError);
+    window.removeEventListener("unhandledrejection", onRejection);
+    window.removeEventListener("vite:preloadError", onPreloadError);
+    installed = false;
+    activeUninstall = () => {};
+  };
+  activeUninstall = uninstall;
+  return uninstall;
 }
 
 function readDeployId(): string | null {
