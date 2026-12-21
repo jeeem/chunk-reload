@@ -42,6 +42,8 @@ One reload only covers a tab one deploy behind.
 - Listens for `error` and `unhandledrejection`
 - Reloads for these chunk-load failures:
   - **webpack:** error name `ChunkLoadError` or a message containing `Loading chunk`.
+  - **webpack CSS chunks:** a message containing `Loading CSS chunk` (mini-css-extract-plugin)
+    or `Loading css chunk` (built-in CSS loading).
   - **Turbopack / Next.js:** a message containing `Failed to load chunk`.
   - **Vite and other native dynamic imports:** a browser message containing
     `Failed to fetch dynamically imported module`, `error loading dynamically imported module`,

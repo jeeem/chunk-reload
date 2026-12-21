@@ -5,6 +5,8 @@ import { CHUNK_LOAD_MESSAGES, isChunkLoadFailure } from "../src/detect.ts";
 /** Strings browsers and webpack use when a JS chunk 404s after a deploy. */
 const KNOWN_CHUNK_LOAD_MESSAGES = [
   "Loading chunk",
+  "Loading CSS chunk",
+  "Loading css chunk",
   "Failed to load chunk",
   "Failed to fetch dynamically imported module",
   "error loading dynamically imported module",
@@ -62,6 +64,20 @@ test("detects Turbopack Failed to load chunk errors without matching unrelated e
   assert.equal(isChunkLoadFailure(new Error(message)), true);
   assert.equal(isChunkLoadFailure({ reason: message }), true);
   assert.equal(isChunkLoadFailure({ reason: new Error(message) }), true);
+  assert.equal(isChunkLoadFailure(new Error("Failed to fetch")), false);
+  assert.equal(isChunkLoadFailure(new TypeError()), false);
+});
+
+test("detects webpack CSS chunk failures without matching unrelated errors", () => {
+  for (const message of [
+    "Loading CSS chunk 5 failed. (error: https://example.com/5.css)",
+    "Loading css chunk 5 failed. (error: https://example.com/5.css)",
+  ]) {
+    assert.equal(isChunkLoadFailure(message), true);
+    assert.equal(isChunkLoadFailure(new Error(message)), true);
+    assert.equal(isChunkLoadFailure({ reason: message }), true);
+    assert.equal(isChunkLoadFailure({ reason: new Error(message) }), true);
+  }
   assert.equal(isChunkLoadFailure(new Error("Failed to fetch")), false);
   assert.equal(isChunkLoadFailure(new TypeError()), false);
 });

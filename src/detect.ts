@@ -1,5 +1,7 @@
 export const CHUNK_LOAD_MESSAGES = [
   "Loading chunk",
+  "Loading CSS chunk",
+  "Loading css chunk",
   "Failed to load chunk",
   "Failed to fetch dynamically imported module",
   "error loading dynamically imported module",
