@@ -56,4 +56,11 @@ test("vite:preloadError reloads once for chunk failures only", async () => {
   fire("vite:preloadError", { payload, preventDefault });
   assert.equal(reloads, 1);
   assert.equal(prevented, 1);
+
+  store.delete("chunk-reload:once");
+  assert.doesNotThrow(() => fire("vite:preloadError", { payload }));
+  assert.equal(reloads, 2);
+  assert.equal(store.get("chunk-reload:once"), "1");
+  assert.doesNotThrow(() => fire("vite:preloadError", { payload }));
+  assert.equal(reloads, 2);
 });
