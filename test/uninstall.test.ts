@@ -82,3 +82,69 @@ test("installChunkReload returns an uninstall function, ignores stale handles, a
   assert.equal(reloads, 1);
   assert.equal(store.size, 0);
 });
+
+test("duplicate install keeps the original options until uninstall and reinstall", async (t) => {
+  const { installChunkReload } = await import("../dist/install.js");
+
+  const listeners = new Map<string, (event: unknown) => void>();
+  const store = new Map<string, string>();
+  let reloads = 0;
+  const globals = {
+    window: {
+      addEventListener: (type: string, listener: (event: unknown) => void) => listeners.set(type, listener),
+      removeEventListener: (type: string) => listeners.delete(type),
+    },
+    document: undefined,
+    sessionStorage: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    },
+    location: {
+      reload: () => {
+        reloads += 1;
+      },
+    },
+  };
+  for (const [name, value] of Object.entries(globals)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+
+  const seenA: unknown[] = [];
+  const seenB: unknown[] = [];
+  const matchA = (error: unknown) => {
+    seenA.push(error);
+    return error === "from-a";
+  };
+  const matchB = (error: unknown) => {
+    seenB.push(error);
+    return error === "from-b";
+  };
+
+  const uninstall = installChunkReload({ match: matchA });
+  // A second install while already installed must not replace matchA.
+  assert.equal(installChunkReload({ match: matchB }), uninstall);
+  listeners.get("error")!({ message: "from-b" });
+  assert.deepEqual(seenA, ["from-b"]);
+  assert.deepEqual(seenB, []);
+  assert.equal(reloads, 0);
+  listeners.get("error")!({ message: "from-a" });
+  assert.equal(reloads, 1);
+  uninstall();
+
+  // After uninstall, reinstalling attaches fresh listeners using matchB.
+  store.clear();
+  const reinstallUninstall = installChunkReload({ match: matchB });
+  listeners.get("error")!({ message: "from-a" });
+  assert.deepEqual(seenA, ["from-b", "from-a"]);
+  assert.deepEqual(seenB, ["from-a"]);
+  assert.equal(reloads, 1);
+  listeners.get("error")!({ message: "from-b" });
+  assert.deepEqual(seenB, ["from-a", "from-b"]);
+  assert.equal(reloads, 2);
+  reinstallUninstall();
+});
