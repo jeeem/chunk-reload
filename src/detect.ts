@@ -32,25 +32,33 @@ function matchesChunkLoadFailure(error: unknown): boolean {
   return CHUNK_LOAD_MESSAGES.some((marker) => message.includes(marker));
 }
 
+const WRAPPER_KEYS = ["error", "reason", "payload"] as const;
+
+function matchesCauseChain(value: unknown, seen: Set<object>): boolean {
+  let current: unknown = value;
+  while (current != null) {
+    if (matchesChunkLoadFailure(current)) return true;
+    if (typeof current !== "object" || seen.has(current)) return false;
+    seen.add(current);
+    if (!("cause" in current)) return false;
+    current = (current as { cause: unknown }).cause;
+  }
+  return false;
+}
+
 export function isChunkLoadFailure(error: unknown): boolean {
   if (matchesChunkLoadFailure(error)) return true;
   if (typeof error !== "object" || error === null) return false;
 
-  if ("error" in error) {
-    const inner = (error as { error: unknown }).error;
-    if (inner != null && inner !== error && matchesChunkLoadFailure(inner)) return true;
+  const seen = new Set<object>([error]);
+  if ("cause" in error && matchesCauseChain((error as { cause: unknown }).cause, seen)) {
+    return true;
   }
-  if ("reason" in error) {
-    const reason = (error as { reason: unknown }).reason;
-    if (reason != null && reason !== error && matchesChunkLoadFailure(reason)) return true;
-  }
-  if ("payload" in error) {
-    const payload = (error as { payload: unknown }).payload;
-    if (payload != null && payload !== error && matchesChunkLoadFailure(payload)) return true;
-  }
-  if ("cause" in error) {
-    const cause = (error as { cause: unknown }).cause;
-    if (cause != null && cause !== error && matchesChunkLoadFailure(cause)) return true;
+  for (const key of WRAPPER_KEYS) {
+    if (key in error) {
+      const inner = (error as Record<string, unknown>)[key];
+      if (inner != null && matchesCauseChain(inner, seen)) return true;
+    }
   }
   return false;
 }

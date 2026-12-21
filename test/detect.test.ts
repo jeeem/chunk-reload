@@ -126,6 +126,39 @@ test("detects chunk-load failures wrapped in error.cause without looping on self
   assert.equal(isChunkLoadFailure(selfReferential), false);
 });
 
+test("detects chunk-load failures wrapped in cause inside payload, error, or reason without looping", () => {
+  const dynamicImportError = new TypeError(
+    "Failed to fetch dynamically imported module: /assets/a.js",
+  );
+  const chunkError = new Error("Loading chunk 9 failed");
+
+  assert.equal(
+    isChunkLoadFailure({ payload: new Error("outer", { cause: dynamicImportError }) }),
+    true,
+  );
+  assert.equal(
+    isChunkLoadFailure({ error: new Error("outer", { cause: chunkError }) }),
+    true,
+  );
+  assert.equal(
+    isChunkLoadFailure({ reason: new Error("outer", { cause: chunkError }) }),
+    true,
+  );
+  assert.equal(
+    isChunkLoadFailure({
+      payload: new Error("outer", { cause: new Error("middle", { cause: chunkError }) }),
+    }),
+    true,
+  );
+
+  const cycleA: Record<string, unknown> = { message: "a" };
+  const cycleB: Record<string, unknown> = { message: "b", cause: cycleA };
+  cycleA.cause = cycleB;
+  assert.equal(isChunkLoadFailure({ payload: cycleA }), false);
+  assert.equal(isChunkLoadFailure({ error: cycleA }), false);
+  assert.equal(isChunkLoadFailure({ reason: cycleA }), false);
+});
+
 test("detects Safari dynamic import failure directly and when wrapped", () => {
   const error = new TypeError("Importing a module script failed.");
   assert.equal(isChunkLoadFailure(error), true);
