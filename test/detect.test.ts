@@ -173,3 +173,30 @@ test("detects ChunkLoadError by name directly and when wrapped", () => {
   assert.equal(isChunkLoadFailure({ reason: error }), true);
   assert.equal(isChunkLoadFailure({ payload: error }), true);
 });
+
+test("detects chunk-load failures nested three levels deep in cause", () => {
+  const byName = Object.assign(new Error("boom"), { name: "ChunkLoadError" });
+  const deepByName = new Error("level 1", {
+    cause: new Error("level 2", { cause: byName }),
+  });
+  assert.equal(isChunkLoadFailure(deepByName), true);
+
+  const byMessage = new TypeError(
+    "Failed to fetch dynamically imported module: /assets/app.js",
+  );
+  const deepByMessage = new Error("level 1", {
+    cause: new Error("level 2", { cause: byMessage }),
+  });
+  assert.equal(isChunkLoadFailure(deepByMessage), true);
+});
+
+test("terminates on two-node cause cycles directly and through wrappers", () => {
+  const a: Record<string, unknown> = { message: "first unrelated error" };
+  const b: Record<string, unknown> = { message: "second unrelated error", cause: a };
+  a.cause = b;
+
+  assert.equal(isChunkLoadFailure(a), false);
+  assert.equal(isChunkLoadFailure({ error: a }), false);
+  assert.equal(isChunkLoadFailure({ reason: a }), false);
+  assert.equal(isChunkLoadFailure({ payload: a }), false);
+});
