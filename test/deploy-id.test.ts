@@ -84,6 +84,13 @@ test("stores previous and current deploy IDs before reloading", async (t) => {
     });
   }
 
+  await t.test("records null for a whitespace-only window deploy ID and still reloads", () => {
+    store.clear();
+    meta = null;
+    fakeWindow.__CHUNK_RELOAD_DEPLOY_ID = "   ";
+    assertReloadRecord(null, null);
+  });
+
   await t.test("records null for a missing current deploy ID and still reloads", () => {
     store.clear();
     meta = null;
