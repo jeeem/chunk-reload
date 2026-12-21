@@ -34,18 +34,26 @@ test("vite:preloadError reloads once for chunk failures only", async () => {
     for (const listener of listeners.get(type) ?? []) listener(event);
   };
 
-  fire("vite:preloadError", { payload: new TypeError("Failed to fetch") });
+  let prevented = 0;
+  const preventDefault = () => {
+    prevented += 1;
+  };
+
+  fire("vite:preloadError", { payload: new TypeError("Failed to fetch"), preventDefault });
   assert.equal(reloads, 0);
+  assert.equal(prevented, 0);
   assert.equal(store.has("chunk-reload:once"), false);
 
   const payload = new TypeError(
     "Failed to fetch dynamically imported module: https://example.com/a.js",
   );
-  fire("vite:preloadError", { payload });
+  fire("vite:preloadError", { payload, preventDefault });
   assert.equal(reloads, 1);
+  assert.equal(prevented, 1);
   assert.equal(store.get("chunk-reload:once"), "1");
 
   fire("unhandledrejection", { reason: payload });
-  fire("vite:preloadError", { payload });
+  fire("vite:preloadError", { payload, preventDefault });
   assert.equal(reloads, 1);
+  assert.equal(prevented, 1);
 });

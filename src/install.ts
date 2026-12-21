@@ -29,7 +29,9 @@ export function installChunkReload(options?: ChunkReloadOptions): () => void {
     reloadOnce(event.reason, options);
   };
   const onPreloadError = (event: Event) => {
-    reloadOnce(event, options);
+    if (reloadOnce(event, options) && typeof event.preventDefault === "function") {
+      event.preventDefault();
+    }
   };
 
   window.addEventListener("error", onError);
@@ -78,24 +80,25 @@ function previousDeployId(): string | null {
   return null;
 }
 
-function reloadOnce(error: unknown, options?: ChunkReloadOptions): void {
+function reloadOnce(error: unknown, options?: ChunkReloadOptions): boolean {
   if (!isChunkLoadFailure(error)) {
     try {
-      if (options?.match?.(error) !== true) return;
+      if (options?.match?.(error) !== true) return false;
     } catch {
-      return;
+      return false;
     }
   }
   try {
-    if (sessionStorage.getItem(ONCE_KEY)) return;
+    if (sessionStorage.getItem(ONCE_KEY)) return false;
     const previous = previousDeployId();
     const next = readDeployId();
     sessionStorage.setItem(DEPLOY_KEY, JSON.stringify({ previous, next }));
     sessionStorage.setItem(ONCE_KEY, "1");
   } catch {
-    return;
+    return false;
   }
   location.reload();
+  return true;
 }
 
 export default installChunkReload;
