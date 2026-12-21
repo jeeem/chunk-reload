@@ -20,7 +20,12 @@ test("installChunkReload keeps the one-reload contract", async (t) => {
         store.set(key, String(value));
       },
     },
-    location: { reload: () => { reloads += 1; } },
+    location: {
+      reload() {
+        assert.equal(sessionStorage.getItem("chunk-reload:once"), "1");
+        reloads += 1;
+      },
+    },
   };
   for (const [key, value] of Object.entries(globals)) {
     const previous = Object.getOwnPropertyDescriptor(globalThis, key);
@@ -69,5 +74,34 @@ test("installChunkReload keeps the one-reload contract", async (t) => {
     assert.equal(store.get("chunk-reload:once"), "1");
     fire("error", { error: failure });
     assert.equal(reloads, 2);
+  });
+
+  const message = "Uncaught ChunkLoadError: Loading chunk 12 failed.";
+  for (const [name, fields] of [["null", { error: null }], ["absent", {}]] as const) {
+    await t.test(`the error listener uses the message when error is ${name}`, () => {
+      store.clear();
+      reloads = 0;
+
+      fire("error", { ...fields, message: "Script error." });
+      assert.equal(reloads, 0);
+      assert.equal(store.size, 0);
+
+      fire("error", { ...fields, message });
+      assert.equal(reloads, 1);
+      assert.equal(sessionStorage.getItem("chunk-reload:once"), "1");
+      fire("error", { ...fields, message });
+      assert.equal(reloads, 1);
+      assert.equal(sessionStorage.getItem("chunk-reload:once"), "1");
+    });
+  }
+
+  await t.test("a non-null error takes precedence over a matching message", () => {
+    store.clear();
+    reloads = 0;
+    for (const error of [new Error("Script error."), 0]) {
+      fire("error", { error, message });
+      assert.equal(reloads, 0);
+      assert.equal(store.size, 0);
+    }
   });
 });
