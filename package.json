@@ -20,6 +20,10 @@
     "type": "git",
     "url": "git+https://github.com/jeeem/chunk-reload.git"
   },
+  "homepage": "https://github.com/jeeem/chunk-reload#readme",
+  "bugs": {
+    "url": "https://github.com/jeeem/chunk-reload/issues"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
