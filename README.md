@@ -48,10 +48,22 @@ installChunkReload({
 
 ## Where it runs
 
-The code lives in the frontend bundle only. It is not a backend. You can set an optional static meta tag `name="deploy-id"`, or set `window.__CHUNK_RELOAD_DEPLOY_ID`. There is no database.
+The code lives in the frontend bundle only. It is not a backend. You can set an optional static meta tag `name="deploy-id"`, or set `window.__CHUNK_RELOAD_DEPLOY_ID`. When both are present and non-blank, the `<meta name="deploy-id">` tag takes precedence. There is no database.
 
 ```html
 <meta name="deploy-id" content="2026-12-16.1" />
+```
+
+```ts
+// Fallback when no non-blank meta tag is set:
+window.__CHUNK_RELOAD_DEPLOY_ID = "2026-12-16.2"
+```
+
+Before reloading, the listener writes a JSON object with shape `{"previous": string | null, "next": string | null}` to `sessionStorage` under `chunk-reload:deploy`:
+
+```ts
+const deploy = JSON.parse(sessionStorage.getItem("chunk-reload:deploy") ?? "null")
+// e.g. { previous: "2026-12-16.1", next: "2026-12-16.2" }
 ```
 
 ## Start
