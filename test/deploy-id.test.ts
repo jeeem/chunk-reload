@@ -109,4 +109,16 @@ test("stores previous and current deploy IDs before reloading", async (t) => {
     fakeWindow.__CHUNK_RELOAD_DEPLOY_ID = "  win-1 ";
     assertReloadRecord(null, "win-1");
   });
+
+  await t.test("falls back to window ID when HTMLMetaElement is not defined", () => {
+    Reflect.deleteProperty(globalThis, "HTMLMetaElement");
+    store.clear();
+    meta = new FakeMetaElement("meta-2");
+    fakeWindow.__CHUNK_RELOAD_DEPLOY_ID = "win-2";
+    assertReloadRecord(null, "win-2");
+
+    store.clear();
+    delete fakeWindow.__CHUNK_RELOAD_DEPLOY_ID;
+    assertReloadRecord(null, null);
+  });
 });

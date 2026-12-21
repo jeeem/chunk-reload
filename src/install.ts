@@ -55,7 +55,7 @@ export function installChunkReload(options?: ChunkReloadOptions): () => void {
 function readDeployId(): string | null {
   if (typeof document !== "undefined") {
     const meta = document.querySelector('meta[name="deploy-id"]');
-    if (meta instanceof HTMLMetaElement) {
+    if (typeof HTMLMetaElement !== "undefined" && meta instanceof HTMLMetaElement) {
       const content = meta.content.trim();
       if (content !== "") return content;
     }
