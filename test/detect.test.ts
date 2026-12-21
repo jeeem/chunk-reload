@@ -173,3 +173,26 @@ test("detects ChunkLoadError by name directly and when wrapped", () => {
   assert.equal(isChunkLoadFailure({ reason: error }), true);
   assert.equal(isChunkLoadFailure({ payload: error }), true);
 });
+
+test("handles multi-level cause chains and two-node cause cycles", () => {
+  const byMessage = new Error("top", {
+    cause: new Error("middle", {
+      cause: new Error("Loading chunk 7 failed"),
+    }),
+  });
+  const byName = new Error("top", {
+    cause: new Error("middle", {
+      cause: Object.assign(new Error("inner"), { name: "ChunkLoadError" }),
+    }),
+  });
+  assert.equal(isChunkLoadFailure(byMessage), true);
+  assert.equal(isChunkLoadFailure(byName), true);
+
+  const a: Record<string, unknown> = { message: "node a" };
+  const b: Record<string, unknown> = { message: "node b", cause: a };
+  a.cause = b;
+  assert.equal(isChunkLoadFailure(a), false);
+  assert.equal(isChunkLoadFailure({ error: a }), false);
+  assert.equal(isChunkLoadFailure({ reason: a }), false);
+  assert.equal(isChunkLoadFailure({ payload: a }), false);
+});
