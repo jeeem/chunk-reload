@@ -90,4 +90,16 @@ test("stores previous and current deploy IDs before reloading", async (t) => {
     delete fakeWindow.__CHUNK_RELOAD_DEPLOY_ID;
     assertReloadRecord(null, null);
   });
+
+  await t.test("trims meta deploy ID and falls back to trimmed window ID when meta is blank", () => {
+    store.clear();
+    meta = new FakeMetaElement("  meta-1  ");
+    delete fakeWindow.__CHUNK_RELOAD_DEPLOY_ID;
+    assertReloadRecord(null, "meta-1");
+
+    store.clear();
+    meta = new FakeMetaElement("   ");
+    fakeWindow.__CHUNK_RELOAD_DEPLOY_ID = "  win-1 ";
+    assertReloadRecord(null, "win-1");
+  });
 });
