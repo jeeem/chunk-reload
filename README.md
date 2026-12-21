@@ -90,6 +90,8 @@ One reload only covers a tab one deploy behind.
 - If `window` is missing (SSR), `installChunkReload` returns a no-op function without attaching listeners
 - `installChunkReload()` returns an uninstall function that removes the three listeners so it can be cleanly detached or reinstalled
 - The matched message substrings are re-exported from the package root as read-only `CHUNK_LOAD_MESSAGES`
+- `isChunkLoadFailure` inspects nested `error`, `reason`, `payload`, and `cause` properties (one level, safe against self-references)
+- On `vite:preloadError`, `event.preventDefault()` is called only when a reload is triggered
 
 ## First session
 
