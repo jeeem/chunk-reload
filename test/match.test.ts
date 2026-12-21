@@ -121,3 +121,76 @@ test("match handles vite:preloadError and rejects truthy non-boolean return valu
   assert.equal(reloads, 1);
   uninstall();
 });
+
+test("custom match controls preventDefault on vite:preloadError", (t) => {
+  const listeners = new Map<string, (event: unknown) => void>();
+  const store = new Map<string, string>();
+  let reloads = 0;
+  const globals = {
+    window: {
+      __CHUNK_RELOAD_DEPLOY_ID: "new",
+      addEventListener: (type: string, listener: (event: unknown) => void) => listeners.set(type, listener),
+      removeEventListener: (type: string) => listeners.delete(type),
+    },
+    document: undefined,
+    sessionStorage: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    },
+    location: {
+      reload() {
+        reloads++;
+      },
+    },
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, key, previous);
+      else Reflect.deleteProperty(globalThis, key);
+    });
+  }
+
+  let mode: "match" | "no-match" | "throw" = "match";
+  const uninstall = installChunkReload({
+    match() {
+      if (mode === "throw") throw new Error("matcher failed");
+      return mode === "match";
+    },
+  });
+  const onPreloadError = listeners.get("vite:preloadError")!;
+  let prevented = 0;
+  const event = {
+    payload: "custom-preload",
+    preventDefault() {
+      prevented++;
+    },
+  };
+
+  // Match returns true and a reload is triggered: preventDefault once.
+  onPreloadError(event);
+  assert.equal(reloads, 1);
+  assert.equal(prevented, 1);
+  assert.equal(store.get("chunk-reload:once"), "1");
+
+  // chunk-reload:once is already set: no reload, no preventDefault.
+  onPreloadError(event);
+  assert.equal(reloads, 1);
+  assert.equal(prevented, 1);
+
+  // Match returns false: no reload, no preventDefault.
+  store.delete("chunk-reload:once");
+  mode = "no-match";
+  onPreloadError(event);
+  assert.equal(reloads, 1);
+  assert.equal(prevented, 1);
+
+  // Match throws: treated as a non-match, no reload, no preventDefault.
+  mode = "throw";
+  assert.doesNotThrow(() => onPreloadError(event));
+  assert.equal(reloads, 1);
+  assert.equal(prevented, 1);
+  assert.equal(store.has("chunk-reload:once"), false);
+  uninstall();
+});
