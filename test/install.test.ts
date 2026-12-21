@@ -105,4 +105,32 @@ test("installChunkReload keeps the one-reload contract", async (t) => {
       assert.equal(store.size, 0);
     }
   });
+
+  await t.test("unhandledrejection with a matching string reason reloads once", () => {
+    store.clear();
+    reloads = 0;
+    const reason = "Loading chunk 42 failed.";
+    fire("unhandledrejection", { reason });
+    assert.equal(reloads, 1);
+    assert.equal(store.get("chunk-reload:once"), "1");
+    fire("unhandledrejection", { reason });
+    assert.equal(reloads, 1);
+    assert.equal(store.get("chunk-reload:once"), "1");
+  });
+
+  await t.test("unhandledrejection with a wrapped error.cause reloads once", () => {
+    store.clear();
+    reloads = 0;
+    const wrapped = new Error("Route failed", {
+      cause: new TypeError(
+        "Failed to fetch dynamically imported module: https://example.com/a.js"
+      ),
+    });
+    fire("unhandledrejection", { reason: wrapped });
+    assert.equal(reloads, 1);
+    assert.equal(store.get("chunk-reload:once"), "1");
+    fire("unhandledrejection", { reason: wrapped });
+    assert.equal(reloads, 1);
+    assert.equal(store.get("chunk-reload:once"), "1");
+  });
 });
