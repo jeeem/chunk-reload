@@ -11,7 +11,10 @@
     "deploy",
     "vite",
     "webpack",
-    "dynamic-import"
+    "dynamic-import",
+    "turbopack",
+    "nextjs",
+    "vite-preload-error"
   ],
   "repository": {
     "type": "git",

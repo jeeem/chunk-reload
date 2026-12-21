@@ -10,6 +10,30 @@ People already search for this: `ChunkLoadError: Loading chunk`.
 import "chunk-reload/install"
 ```
 
+### Bundler setup
+
+Import it once at the top of your client entry point:
+
+- **Vite (`src/main.ts` or `src/main.tsx`):**
+  ```ts
+  import "chunk-reload/install"
+  ```
+- **webpack (`src/index.ts` or `src/index.js`):**
+  ```ts
+  import "chunk-reload/install"
+  ```
+- **Next.js App Router (`app/providers.tsx`, or a client component rendered in `app/layout.tsx`):**
+  ```ts
+  "use client"
+  import "chunk-reload/install"
+  ```
+
+Common error messages this handles:
+- `TypeError: Failed to fetch dynamically imported module`
+- `ChunkLoadError: Loading chunk`
+- `Importing a module script failed`
+- `Unable to preload CSS for`
+
 For app-specific errors, call the installer directly in place of the import above:
 
 ```ts
