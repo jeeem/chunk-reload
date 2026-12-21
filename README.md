@@ -39,7 +39,7 @@ One reload only covers a tab one deploy behind.
 ## Behavior
 
 - sessionStorage key: `chunk-reload:once` (set to `1` before the reload)
-- Listens for `error` and `unhandledrejection`
+- Listens for `error`, `unhandledrejection`, and `vite:preloadError`
 - Reloads for these chunk-load failures:
   - **webpack:** error name `ChunkLoadError` or a message containing `Loading chunk`.
   - **Turbopack / Next.js:** a message containing `Failed to load chunk`.
