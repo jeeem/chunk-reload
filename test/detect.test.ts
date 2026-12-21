@@ -98,3 +98,15 @@ test("detects webpack CSS chunk failures without matching unrelated errors", () 
   assert.equal(isChunkLoadFailure(new Error("Failed to fetch")), false);
   assert.equal(isChunkLoadFailure(new TypeError()), false);
 });
+
+test("detects a full Firefox dynamic import failure with a chunk URL", () => {
+  const error = new TypeError(
+    "error loading dynamically imported module: https://example.com/assets/chunk-3f2a1b.js",
+  );
+  assert.equal(isChunkLoadFailure(error), true);
+  assert.equal(isChunkLoadFailure({ reason: error }), true);
+  assert.equal(
+    isChunkLoadFailure(new TypeError("NetworkError when attempting to fetch resource.")),
+    false,
+  );
+});
