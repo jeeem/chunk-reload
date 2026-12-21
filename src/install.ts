@@ -28,6 +28,10 @@ export function installChunkReload(options?: ChunkReloadOptions): void {
   window.addEventListener("unhandledrejection", (event) => {
     reloadOnce(event.reason);
   });
+
+  window.addEventListener("vite:preloadError", (event) => {
+    reloadOnce(event);
+  });
 }
 
 function readDeployId(): string | null {

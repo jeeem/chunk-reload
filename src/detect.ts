@@ -40,5 +40,9 @@ export function isChunkLoadFailure(error: unknown): boolean {
     const reason = (error as { reason: unknown }).reason;
     if (reason != null && reason !== error && matchesChunkLoadFailure(reason)) return true;
   }
+  if ("payload" in error) {
+    const payload = (error as { payload: unknown }).payload;
+    if (payload != null && payload !== error && matchesChunkLoadFailure(payload)) return true;
+  }
   return false;
 }

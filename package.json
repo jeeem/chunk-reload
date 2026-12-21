@@ -34,7 +34,7 @@
     "build": "tsc",
     "prepare": "tsc",
     "prepublishOnly": "npm test",
-    "test": "node --test test/detect.test.ts"
+    "test": "npm run build && node --test test/*.test.ts"
   },
   "publishConfig": {
     "access": "public"
