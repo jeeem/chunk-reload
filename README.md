@@ -10,6 +10,18 @@ People already search for this: `ChunkLoadError: Loading chunk`.
 import "chunk-reload/install"
 ```
 
+For app-specific errors, call the installer directly in place of the import above:
+
+```ts
+import { installChunkReload } from "chunk-reload"
+
+installChunkReload({
+  match: (error) => error instanceof Error && error.message === "App loader: bundle missing",
+})
+```
+
+`match` runs only when built-in detection misses an error. Returning `true` uses the same one-reload guard. If `match` throws, the error is ignored.
+
 ## Where it runs
 
 The code lives in the frontend bundle only. It is not a backend. You can set an optional static meta tag `name="deploy-id"`, or set `window.__CHUNK_RELOAD_DEPLOY_ID`. There is no database.

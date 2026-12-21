@@ -4,7 +4,8 @@ const ONCE_KEY = "chunk-reload:once";
 const DEPLOY_KEY = "chunk-reload:deploy";
 
 export interface ChunkReloadOptions {
-  // v0 has no settings. The argument is reserved.
+  /** Check errors missed by the built-in detector. Thrown errors count as non-matches. */
+  match?: (error: unknown) => boolean;
 }
 
 declare global {
@@ -16,21 +17,20 @@ declare global {
 let installed = false;
 
 export function installChunkReload(options?: ChunkReloadOptions): void {
-  void options;
   if (typeof window === "undefined") return;
   if (installed) return;
   installed = true;
 
   window.addEventListener("error", (event) => {
-    reloadOnce(event.error ?? event.message);
+    reloadOnce(event.error ?? event.message, options);
   });
 
   window.addEventListener("unhandledrejection", (event) => {
-    reloadOnce(event.reason);
+    reloadOnce(event.reason, options);
   });
 
   window.addEventListener("vite:preloadError", (event) => {
-    reloadOnce(event);
+    reloadOnce(event, options);
   });
 }
 
@@ -62,8 +62,14 @@ function previousDeployId(): string | null {
   return null;
 }
 
-function reloadOnce(error: unknown): void {
-  if (!isChunkLoadFailure(error)) return;
+function reloadOnce(error: unknown, options?: ChunkReloadOptions): void {
+  if (!isChunkLoadFailure(error)) {
+    try {
+      if (options?.match?.(error) !== true) return;
+    } catch {
+      return;
+    }
+  }
   try {
     if (sessionStorage.getItem(ONCE_KEY)) return;
     const previous = previousDeployId();

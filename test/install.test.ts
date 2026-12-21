@@ -51,6 +51,7 @@ test("installChunkReload keeps the one-reload contract", async (t) => {
 
   await t.test("unrelated errors leave storage and reload count unchanged", () => {
     fire("error", { error: new TypeError("Failed to fetch") });
+    fire("error", { message: "App loader: bundle missing" });
     fire("unhandledrejection", { reason: new TypeError("Failed to fetch") });
     assert.equal(reloads, 0);
     assert.equal(store.has("chunk-reload:once"), false);
