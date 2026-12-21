@@ -66,6 +66,8 @@ Import it once at the top of your client entry point:
   }
   ```
 
+See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
+
 Common error messages this handles:
 - `TypeError: Failed to fetch dynamically imported module`
 - `TypeError: error loading dynamically imported module`
