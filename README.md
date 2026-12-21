@@ -52,6 +52,7 @@ One reload only covers a tab one deploy behind.
 - Before reload, stores previous and next deploy ids as JSON in sessionStorage under `chunk-reload:deploy`
 - If `chunk-reload:once` is already set, it does not reload again
 - If `window` is missing (SSR), `installChunkReload` returns without attaching listeners
+- The matched message substrings are re-exported from the package root as read-only `CHUNK_LOAD_MESSAGES`
 
 ## First session
 
