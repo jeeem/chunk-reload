@@ -16,6 +16,23 @@ test("chunk-load message list matches the known strings", () => {
   assert.deepEqual([...CHUNK_LOAD_MESSAGES], [...KNOWN_CHUNK_LOAD_MESSAGES]);
 });
 
+test("ignores empty, primitive and message-less values", () => {
+  for (const value of [null, undefined, 0, 42, true, false, "", {}, { code: 404 }]) {
+    assert.equal(isChunkLoadFailure(value), false);
+  }
+});
+
+test("ignores self-references without skipping a different nested error", () => {
+  const wrapper: Record<string, unknown> = {};
+  wrapper.error = wrapper;
+  wrapper.reason = wrapper;
+  wrapper.payload = wrapper;
+  assert.equal(isChunkLoadFailure(wrapper), false);
+
+  wrapper.payload = new Error("Loading chunk 9 failed");
+  assert.equal(isChunkLoadFailure(wrapper), true);
+});
+
 test("each known chunk-load string is detected", () => {
   for (const marker of KNOWN_CHUNK_LOAD_MESSAGES) {
     assert.equal(isChunkLoadFailure(new Error(`before ${marker} after`)), true);
