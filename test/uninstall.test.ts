@@ -45,6 +45,14 @@ test("installChunkReload returns an uninstall function and SSR returns a no-op",
   fakeWindow.dispatchEvent(
     Object.assign(new Event("error"), { error: new Error("Loading chunk 1 failed.") }),
   );
+  fakeWindow.dispatchEvent(
+    Object.assign(new Event("unhandledrejection"), { reason: new Error("Loading chunk 1 failed.") }),
+  );
+  fakeWindow.dispatchEvent(
+    Object.assign(new Event("vite:preloadError"), {
+      payload: new Error("Failed to fetch dynamically imported module: /assets/a.js"),
+    }),
+  );
   assert.equal(reloads, 0);
 
   // Reinstall and confirm a matching failure reloads once.
