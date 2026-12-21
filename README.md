@@ -138,3 +138,5 @@ Run `npm test`. Keep the one-reload behavior. A pull request should say what cha
 Coding agents should follow the same rules in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 If you find this package useful, please star the repo on GitHub.
+
+See the [chunk-load error reference](docs/error-reference.md) for example messages, event paths and default matches.
