@@ -110,3 +110,18 @@ test("detects a full Firefox dynamic import failure with a chunk URL", () => {
     false,
   );
 });
+
+test("detects chunk-load failures wrapped in error.cause without looping on self-references", () => {
+  const chunkError = new Error("Loading chunk 42 failed.");
+  const namedChunkError = Object.assign(new Error("boom"), { name: "ChunkLoadError" });
+
+  assert.equal(isChunkLoadFailure(new Error("Route failed", { cause: chunkError })), true);
+  assert.equal(isChunkLoadFailure(new Error("Route failed", { cause: namedChunkError })), true);
+  assert.equal(isChunkLoadFailure({ cause: "Failed to load chunk /_next/static/1.js" }), true);
+  assert.equal(isChunkLoadFailure(new Error("Route failed", { cause: new Error("timeout") })), false);
+  assert.equal(isChunkLoadFailure({ cause: null }), false);
+
+  const selfReferential: Record<string, unknown> = { message: "unrelated" };
+  selfReferential.cause = selfReferential;
+  assert.equal(isChunkLoadFailure(selfReferential), false);
+});
