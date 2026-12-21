@@ -125,3 +125,18 @@ test("detects chunk-load failures wrapped in error.cause without looping on self
   selfReferential.cause = selfReferential;
   assert.equal(isChunkLoadFailure(selfReferential), false);
 });
+
+test("detects Safari dynamic import failure directly and when wrapped", () => {
+  const error = new TypeError("Importing a module script failed.");
+  assert.equal(isChunkLoadFailure(error), true);
+  assert.equal(isChunkLoadFailure({ reason: error }), true);
+  assert.equal(isChunkLoadFailure({ payload: error }), true);
+});
+
+test("detects ChunkLoadError by name directly and when wrapped", () => {
+  const error = Object.assign(new Error("boom"), { name: "ChunkLoadError" });
+  assert.equal(isChunkLoadFailure(error), true);
+  assert.equal(isChunkLoadFailure({ error }), true);
+  assert.equal(isChunkLoadFailure({ reason: error }), true);
+  assert.equal(isChunkLoadFailure({ payload: error }), true);
+});
