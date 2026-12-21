@@ -46,3 +46,11 @@ test("detects Vite CSS preload failures without matching unrelated errors", () =
   assert.equal(isChunkLoadFailure(new Error("Failed to fetch")), false);
   assert.equal(isChunkLoadFailure(new TypeError()), false);
 });
+
+test("detects a full dynamic import failure with a chunk URL", () => {
+  const error = new TypeError(
+    "Failed to fetch dynamically imported module: https://example.com/assets/chunk-3f2a1b.js",
+  );
+  assert.equal(isChunkLoadFailure(error), true);
+  assert.equal(isChunkLoadFailure({ reason: error }), true);
+});
