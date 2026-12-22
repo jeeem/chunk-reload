@@ -219,3 +219,5 @@ See the [troubleshooting guide](docs/troubleshooting.md) for private browsing,
 Safari bfcache, and how to test recovery locally.
 
 See the [CDN and web server caching guide](docs/cdn-caching.md) for recommended `Cache-Control` headers and SPA fallback snippets.
+
+See the [testing guide](docs/testing-chunk-reload.md) for Playwright and unit-test recipes that verify chunk recovery.
