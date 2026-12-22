@@ -8,7 +8,7 @@ chunk-reload itself sends nothing over the network. It has no endpoint, no telem
 
 ## Save a record in `onBeforeReload`, log it after the reload
 
-`installChunkReload` accepts an `onBeforeReload` callback. It runs just before the page reloads, with one argument: `{ error, previousDeployId, nextDeployId }`. The `error` value is the original error, typed as `unknown`. Both deploy IDs are `string | null`: either one is `null` when no deploy ID was known, for example when the app does not pass `deployId`.
+`installChunkReload` accepts an `onBeforeReload` callback. It runs just before the page reloads, with one argument: `{ error, previousDeployId, nextDeployId }`. The `error` value is the original error, typed as `unknown`. Both deploy IDs are `string | null`. There is no `deployId` option on `installChunkReload`: deploy IDs are read from `<meta name="deploy-id" content="...">` or `window.__CHUNK_RELOAD_DEPLOY_ID` (which `chunk-reload/vite` can also inject), so either ID is `null` when no deploy ID was known, and `previousDeployId` is also `null` on the first reload in a tab session.
 
 The callback is synchronous. The page does not wait for async work started inside it, so a `fetch`, a logger call that sends over the network, or an `await` may never finish before the reload. Keep the callback to a small synchronous write, and do the logging after the reload instead. Errors thrown inside the callback are ignored and do not stop the reload, but storage access can still throw in your own code, so wrap it in `try`/`catch` as shown.
 
@@ -93,7 +93,7 @@ Logging recovered errors at `info` level, or under a dedicated tag, keeps them v
 
 ## Reading the deploy transition with `readDeployTransition()`
 
-When chunk-reload reloads after a deploy ID change, it records the transition in `sessionStorage`. On `main` (not in 0.1.1, see the availability note above), `readDeployTransition()` reads that record back:
+On every reload triggered by a chunk-load failure, chunk-reload records the deploy transition in `sessionStorage`, not only after a deploy ID change: with no deploy ID configured it records `{ previous: null, next: null }`, and on the first reload in a tab session it records `{ previous: null, next: "<id>" }`. On `main` (not in 0.1.1, see the availability note above), `readDeployTransition()` reads that record back:
 
 ```ts
 import { readDeployTransition } from 'chunk-reload';
