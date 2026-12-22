@@ -4,7 +4,7 @@ A chunk error that triggers a reload is easy to lose. The old page is gone befor
 
 chunk-reload itself sends nothing over the network. It has no endpoint, no telemetry, and no logger integration. Every example below sends data only through code your app already owns, and only if you add it.
 
-> Availability: `onBeforeReload` and `isChunkLoadFailure()` are available in the published package. `readDeployTransition()` is on the `main` branch and is not in version 0.1.1. Do not use it with 0.1.1; wait for a release that includes it.
+> Availability: `onBeforeReload` and `isChunkLoadFailure()` are available in the published package. `readDeployTransition()` is available in version 0.2.0 and later; it is not in version 0.1.1.
 
 ## Save a record in `onBeforeReload`, log it after the reload
 
@@ -93,7 +93,7 @@ Logging recovered errors at `info` level, or under a dedicated tag, keeps them v
 
 ## Reading the deploy transition with `readDeployTransition()`
 
-On every reload triggered by a chunk-load failure, chunk-reload records the deploy transition in `sessionStorage`, not only after a deploy ID change: with no deploy ID configured it records `{ previous: null, next: null }`, and on the first reload in a tab session it records `{ previous: null, next: "<id>" }`. On `main` (not in 0.1.1, see the availability note above), `readDeployTransition()` reads that record back:
+On every reload triggered by a chunk-load failure, chunk-reload records the deploy transition in `sessionStorage`, not only after a deploy ID change: with no deploy ID configured it records `{ previous: null, next: null }`, and on the first reload in a tab session it records `{ previous: null, next: "<id>" }`. In version 0.2.0 and later (not in 0.1.1, see the availability note above), `readDeployTransition()` reads that record back:
 
 ```ts
 import { readDeployTransition } from 'chunk-reload';
