@@ -175,6 +175,8 @@ One reload only covers a tab one deploy behind.
 
 - sessionStorage key: `chunk-reload:once` (set to `1` before the reload)
 - Listens for `error`, `unhandledrejection`, and `vite:preloadError`
+- `isChunkLoadFailure` inspects nested `error`, `reason`, `payload`, and `cause` properties (one level deep, safe against self-references)
+- On `vite:preloadError`, `event.preventDefault()` is called only when a reload is triggered
 - Reloads for these chunk-load failures:
   - **webpack:** error name `ChunkLoadError` or a message containing `Loading chunk`.
   - **webpack CSS chunks:** a message containing `Loading CSS chunk` (mini-css-extract-plugin)
