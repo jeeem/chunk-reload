@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dirname, "..");
 const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
-const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
 const nodeCmd = process.execPath;
 
 const cases = [
@@ -30,7 +29,7 @@ try {
 
   for (const scenario of cases) {
     const dir = join(tempRoot, scenario.name);
-    execFileSync(nodeCmd, ["-e", `require("node:fs").mkdirSync(${JSON.stringify(dir)}, { recursive: true })`]);
+    mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, "package.json"),
       JSON.stringify({ name: `smoke-${scenario.name}`, private: true, type: "module" }, null, 2),
@@ -92,9 +91,9 @@ try {
         ),
       );
       execFileSync(
-        npxCmd,
-        ["tsc", "-p", "tsconfig.json"],
-        { cwd: dir, stdio: "inherit", shell: process.platform === "win32" },
+        nodeCmd,
+        [join("node_modules", "typescript", "bin", "tsc"), "-p", "tsconfig.json"],
+        { cwd: dir, stdio: "inherit" },
       );
       console.log(`PASS ${scenario.name} (install + SSR import + tsc --skipLibCheck=false)`);
       continue;
