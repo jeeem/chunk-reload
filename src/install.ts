@@ -92,7 +92,7 @@ function previousDeployId(): string | null {
   return null;
 }
 
-function reloadOnce(error: unknown, options?: ChunkReloadOptions): boolean {
+export function reloadOnce(error: unknown, options?: ChunkReloadOptions): boolean {
   if (!isChunkLoadFailure(error)) {
     try {
       if (options?.match?.(error) !== true) return false;

@@ -104,6 +104,20 @@ Import it once at the top of your client entry point:
   }
   ```
 
+### Vue Router
+
+Vue Router catches lazy-route errors itself. Register the optional adapter before
+the router starts its initial navigation:
+
+```ts
+import { installVueRouterChunkReload } from "chunk-reload/vue"
+
+const stop = installVueRouterChunkReload(router)
+```
+
+It shares the same one-reload guard and options as the global installer. Call
+`stop()` to remove the router handler. The adapter adds no runtime dependencies.
+
 See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
 
 Common error messages this handles:

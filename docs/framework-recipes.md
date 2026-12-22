@@ -71,15 +71,33 @@ Add this import at the top of `src/main.ts` or your client entry if you use SSR.
 import "chunk-reload/install"
 ```
 
+For lazy-loaded route components, Vue Router 4+ catches errors before they reach
+the global listeners. Install the router adapter alongside the global installer,
+before `app.use(router)` starts the initial navigation:
+
+```ts
+import { installVueRouterChunkReload } from "chunk-reload/vue"
+
+const stop = installVueRouterChunkReload(router)
+app.use(router)
+```
+
+The adapter accepts the same options, including `onBeforeReload`, and shares the
+one-reload-per-tab guard. Call `stop()` when disposing of the router. It ignores
+unrelated navigation errors unless explicitly matched by the optional `match`
+callback, and does nothing in SSR.
+
 ## Nuxt
 
 Create `app/plugins/chunk-reload.client.ts` (Nuxt 4) or `plugins/chunk-reload.client.ts` (Nuxt 3). The `.client.ts` suffix keeps the plugin out of SSR.
 
 ```ts
 import { installChunkReload } from "chunk-reload"
+import { installVueRouterChunkReload } from "chunk-reload/vue"
 
 export default defineNuxtPlugin(() => {
   installChunkReload()
+  installVueRouterChunkReload(useRouter())
 })
 ```
 
