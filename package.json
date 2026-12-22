@@ -36,6 +36,10 @@
     "./vite": {
       "types": "./dist/vite.d.ts",
       "import": "./dist/vite.js"
+    },
+    "./webpack": {
+      "types": "./dist/webpack.d.ts",
+      "import": "./dist/webpack.js"
     }
   },
   "sideEffects": [
@@ -59,10 +63,22 @@
     "vite": "^7.3.8"
   },
   "peerDependencies": {
-    "vite": ">=5.0.0"
+    "vite": ">=5.0.0",
+    "webpack": "^5.0.0",
+    "html-webpack-plugin": "^5.0.0",
+    "@rspack/core": "^1.7.12 || ^2.0.0"
   },
   "peerDependenciesMeta": {
     "vite": {
+      "optional": true
+    },
+    "webpack": {
+      "optional": true
+    },
+    "html-webpack-plugin": {
+      "optional": true
+    },
+    "@rspack/core": {
       "optional": true
     }
   }

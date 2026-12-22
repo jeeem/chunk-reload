@@ -44,6 +44,36 @@ dependency to the core package.
 
 See the [Vite plugin guide](docs/vite-plugin.md) for deploy ID selection and migration from manual setup.
 
+### Webpack 5 and Rspack client builds
+
+Add the plugin to your client config alongside `html-webpack-plugin` 5
+or Rspack's built-in `HtmlRspackPlugin`:
+
+```ts
+import HtmlWebpackPlugin from "html-webpack-plugin"
+import { chunkReloadWebpackPlugin } from "chunk-reload/webpack"
+
+export default {
+  plugins: [new HtmlWebpackPlugin({ cache: false }), chunkReloadWebpackPlugin()],
+}
+```
+
+The plugin prepends `chunk-reload/install` to each entry and adds a
+`deploy-id` meta tag to generated pages. Remove the corresponding manual
+setup. Without an HTML plugin, only the installer is added.
+
+Use one runtime per page. If several entries run together, set
+`optimization: { runtimeChunk: "single" }` so they share the installer.
+Independent runtimes each register listeners. If you need separate runtimes,
+use `install: false` and import `chunk-reload/install` in just one entry per page.
+That entry must run before every other application entry on the page.
+
+Keep `cache: false` on HtmlWebpackPlugin in watch mode so it regenerates
+the tag when the compilation hash changes but the asset names stay the same.
+Pass `{ deployId: "release-42" }` to override the compilation hash, for
+example for HTML-only releases. Use `install: false` to keep your own
+installer or `enabled: false` to disable both changes.
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:
