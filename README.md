@@ -42,6 +42,8 @@ Remove the manual meta tag when switching to the plugin (and remove the manual
 installer unless using `install: false`). The Vite integration adds no runtime
 dependency to the core package.
 
+See the [Vite plugin guide](docs/vite-plugin.md) for build fingerprints, configuration examples and migration steps.
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:
