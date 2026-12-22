@@ -73,9 +73,27 @@ try {
         join(dir, "check.ts"),
         'import { installChunkReload } from "chunk-reload";\nconst stop: () => void = installChunkReload();\nstop();\n',
       );
+      writeFileSync(
+        join(dir, "tsconfig.json"),
+        JSON.stringify(
+          {
+            compilerOptions: {
+              noEmit: true,
+              strict: true,
+              module: "NodeNext",
+              moduleResolution: "NodeNext",
+              types: [],
+              skipLibCheck: false,
+            },
+            files: ["check.ts"],
+          },
+          null,
+          2,
+        ),
+      );
       execFileSync(
         npxCmd,
-        ["tsc", "--noEmit", "--strict", "--module", "NodeNext", "--moduleResolution", "NodeNext", "--types", "", "--skipLibCheck", "false", "check.ts"],
+        ["tsc", "-p", "tsconfig.json"],
         { cwd: dir, stdio: "inherit", shell: process.platform === "win32" },
       );
       console.log(`PASS ${scenario.name} (install + SSR import + tsc --skipLibCheck=false)`);
