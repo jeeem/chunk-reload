@@ -44,6 +44,38 @@ dependency to the core package.
 
 See the [Vite plugin guide](docs/vite-plugin.md) for deploy ID selection and migration from manual setup.
 
+### Webpack 5 and Rspack client builds
+
+Add the plugin to your client config alongside `html-webpack-plugin` 5
+or Rspack's built-in `HtmlRspackPlugin`:
+
+```ts
+import HtmlWebpackPlugin from "html-webpack-plugin"
+import { chunkReloadWebpackPlugin } from "chunk-reload/webpack"
+
+export default {
+  plugins: [new HtmlWebpackPlugin({ cache: false }), chunkReloadWebpackPlugin()],
+}
+```
+
+The plugin prepends `chunk-reload/install` to each entry and adds a
+`deploy-id` meta tag to generated pages. Remove the corresponding manual
+setup. Without an HTML plugin, only the installer is added.
+
+Use one runtime per page. If several entries run together, set
+`optimization: { runtimeChunk: "single" }` so they share the installer.
+Independent runtimes each register listeners. If you need separate runtimes,
+use `install: false` and import `chunk-reload/install` in just one entry per page.
+That entry must run before every other application entry on the page.
+
+Keep `cache: false` on HtmlWebpackPlugin in watch mode so it regenerates
+the tag when the compilation hash changes but the asset names stay the same.
+Pass `{ deployId: "release-42" }` to override the compilation hash, for
+example for HTML-only releases. Use `install: false` to keep your own
+installer or `enabled: false` to disable both changes.
+
+See the [Webpack and Rspack plugin guide](docs/webpack-plugin.md) for both configs and migration from manual setup.
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:
@@ -72,7 +104,64 @@ Import it once at the top of your client entry point:
   }
   ```
 
+### Vue Router
+
+Vue Router catches lazy-route errors itself. Register the optional adapter before
+the router starts its initial navigation:
+
+```ts
+import { installVueRouterChunkReload } from "chunk-reload/vue"
+
+const stop = installVueRouterChunkReload(router)
+```
+
+It shares the same one-reload guard and options as the global installer. Call
+`stop()` to remove the router handler. The adapter adds no runtime dependencies.
+
+See the [Vue Router guide](docs/vue.md) for lazy routes, cleanup and build plugins.
+
 See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
+
+### React helpers
+
+`chunk-reload/react` needs React 18 or newer. `react` is an optional peer dependency, so the core package and `chunk-reload/install` still have no dependencies.
+
+`useChunkReload(options?)` installs the listener when the component mounts and removes it on unmount. It takes the same options as `installChunkReload` and returns a function that uninstalls early. It does nothing during server rendering.
+
+```tsx
+import { useChunkReload } from "chunk-reload/react"
+
+export function App() {
+  useChunkReload()
+  return <Routes />
+}
+```
+
+`ChunkReloadBoundary` is an error boundary for `React.lazy()` chunk failures that React catches during rendering. A matching error runs the same one-reload guard as the global listener. A reload that already ran, a blocked `sessionStorage`, or an unrelated error never reloads again and renders `fallback` instead.
+
+```tsx
+import { lazy, Suspense } from "react"
+import { ChunkReloadBoundary } from "chunk-reload/react"
+
+const Settings = lazy(() => import("./Settings"))
+
+<ChunkReloadBoundary fallback={(error) => <p>Could not load this page. Please refresh.</p>}>
+  <Suspense fallback={null}>
+    <Settings />
+  </Suspense>
+</ChunkReloadBoundary>
+```
+
+Props:
+
+- `fallback`: a node, or a function that receives the error. If omitted, the error is rethrown to the next boundary.
+- `match`: the same custom check as `installChunkReload({ match })`.
+- `deployId`: record this value as the next deploy ID instead of the meta tag or `window.__CHUNK_RELOAD_DEPLOY_ID`.
+- `storageKey`: use another `sessionStorage` key for the one-reload guard. The default is `chunk-reload:once`.
+
+While a reload is starting, the boundary renders nothing.
+
+See the [React guide](docs/react.md) for Strict Mode, lazy route recovery and deploy IDs.
 
 Common error messages this handles:
 - `TypeError: Failed to fetch dynamically imported module`
@@ -189,6 +278,8 @@ One reload only covers a tab one deploy behind.
 - If `window` is missing (SSR), `installChunkReload` returns a no-op function without attaching listeners
 - `installChunkReload()` returns an uninstall function that removes the three listeners so it can be cleanly detached or reinstalled
 - The matched message substrings are re-exported from the package root as read-only `CHUNK_LOAD_MESSAGES`
+- `isChunkLoadFailure` unwraps nested `error`, `reason`, and `payload` properties (one level) and walks `cause` chains safely against cycles
+- On `vite:preloadError`, `event.preventDefault()` is called only when a reload is triggered
 
 ## First session
 
@@ -221,3 +312,5 @@ Safari bfcache, and how to test recovery locally.
 See the [CDN and web server caching guide](docs/cdn-caching.md) for recommended `Cache-Control` headers and SPA fallback snippets.
 
 See the [testing guide](docs/testing-chunk-reload.md) for Playwright and unit-test recipes that verify chunk recovery.
+
+See the [error monitoring guide](docs/error-monitoring.md) for logging recovered chunk errors with your own logger.
