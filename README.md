@@ -94,6 +94,8 @@ const stop = startVersionCheck({
 
 Polling uses `fetch(url, { cache: "no-store" })`, reads `deployId` or `version` from JSON (falling back to `ETag` when the baseline also comes from `ETag`), pauses while the tab is hidden, ignores transient network errors, and returns a `stop()` cleanup function.
 
+See the [version polling guide](docs/version.md) for deployment setup, caching and an update banner.
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:
