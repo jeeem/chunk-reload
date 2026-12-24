@@ -87,6 +87,10 @@
     "./angular": {
       "types": "./dist/angular.d.ts",
       "import": "./dist/angular.js"
+    },
+    "./form-state": {
+      "types": "./dist/form-state.d.ts",
+      "import": "./dist/form-state.js"
     }
   },
   "typesVersions": {

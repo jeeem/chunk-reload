@@ -72,7 +72,7 @@ try {
 
     if (scenario.name === "no-vite") {
       // Inspect the installed tarball, not the build output in this checkout.
-      for (const file of ["dist/react.js", "dist/react.d.ts", "dist/sw.js", "dist/sw.d.ts", "dist/svelte.js", "dist/svelte.d.ts"]) {
+      for (const file of ["dist/react.js", "dist/react.d.ts", "dist/sw.js", "dist/sw.d.ts", "dist/svelte.js", "dist/svelte.d.ts", "dist/form-state.js", "dist/form-state.d.ts"]) {
         assert.ok(statSync(join(dir, "node_modules", "chunk-reload", file)).isFile(), file);
       }
       checkImports(dir, [
@@ -113,6 +113,10 @@ try {
           'hooks.init();',
           'if (hooks.reloadOnError({ error: "Loading chunk" })) throw new Error("expected no SSR recovery");',
           'import { installServiceWorkerChunkReload, updateServiceWorkers } from "chunk-reload/sw";',
+          'import { createFormStatePreserver, saveFormState, restoreFormState } from "chunk-reload/form-state";',
+          'if (saveFormState() !== false || restoreFormState() !== false) throw new Error("expected SSR form-state no-op");',
+          'const preserver = createFormStatePreserver();',
+          'preserver.clear();',
           'const off = installChunkReload();',
           'if (typeof off !== "function") throw new Error("expected noop uninstall function");',
           "off();",
@@ -151,6 +155,14 @@ try {
           '  type VersionCheckOptions,',
           '  type VersionUpdate,',
           '} from "chunk-reload/version";',
+          'import {',
+          '  createFormStatePreserver,',
+          '  type FormStateOptions,',
+          '  type FormStatePreserver,',
+          '} from "chunk-reload/form-state";',
+          "const formOptions: FormStateOptions = { ttlMs: 30_000 };",
+          "const formPreserver: FormStatePreserver = createFormStatePreserver(formOptions);",
+          "formPreserver.clear();",
           "const stop: () => void = installChunkReload();",
           "stop();",
           "const onUpdateAvailable = (_update: VersionUpdate) => {};",

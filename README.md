@@ -110,6 +110,26 @@ It safely no-ops in SSR or browsers without `navigator.serviceWorker`, ignores r
 
 See the [Service Worker recovery guide](docs/sw.md) for options, `updateServiceWorkers`, and the matching Workbox / `vite-plugin-pwa` worker message listener.
 
+### Opt-in form state preservation (`chunk-reload/form-state`)
+
+To preserve unsaved form inputs across a guarded reload, use `createFormStatePreserver` (or `saveFormState` / `restoreFormState`) from `chunk-reload/form-state` with `onBeforeReload`:
+
+```ts
+import { installChunkReload } from "chunk-reload"
+import { createFormStatePreserver } from "chunk-reload/form-state"
+
+const formState = createFormStatePreserver()
+formState.restore()
+
+installChunkReload({
+  onBeforeReload: () => {
+    formState.save()
+  },
+})
+```
+
+Sensitive fields (`password`, `file`, `hidden`, `autocomplete="off"`, and `[data-chunk-reload-ignore]`) are always skipped, snapshots are one-shot with a 60s default TTL, and SSR or throwing `sessionStorage` safely no-ops.
+
 ### Next.js router errors (`chunk-reload/next`)
 
 A router can catch chunk failures before a global listener sees them. In the
