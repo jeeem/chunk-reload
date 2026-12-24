@@ -184,6 +184,8 @@ ignored. The adapter does not import Next.js or React at runtime. The examples
 were tested with Next.js 13.4 and 16.5. Next.js is an optional peer; older
 Next.js projects can continue using the core package without this adapter.
 
+See the [Next.js recovery guide](docs/nextjs.md) for both routers, deploy IDs, and recovery testing.
+
 ### Nuxt 3 and 4 (`chunk-reload/nuxt`)
 
 Nuxt reports failed lazy routes and components through its `app:chunkError` hook. Connect it in `app/plugins/chunk-reload.client.ts` (Nuxt 4) or `plugins/chunk-reload.client.ts` (Nuxt 3):
