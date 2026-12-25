@@ -78,6 +78,8 @@ try {
       for (const file of [
         "dist/angular.js",
         "dist/angular.d.ts",
+        "dist/next.js",
+        "dist/next.d.ts",
         "dist/rspack.js",
         "dist/rspack.d.ts",
         "dist/react.js",
@@ -135,6 +137,21 @@ try {
         'assert.equal(typeof offNuxt, "function");',
         "offNuxt();",
         "offNuxt();",
+      ]);
+      checkImports(dir, [
+        'import assert from "node:assert/strict";',
+        'import { handleNextChunkError, installNextRouterChunkReload } from "chunk-reload/next";',
+        'assert.throws(() => import.meta.resolve("next"), { code: "ERR_MODULE_NOT_FOUND" });',
+        'const options = { onBeforeReload: () => assert.fail("unexpected reload") };',
+        'const error = new Error("Failed to fetch dynamically imported module");',
+        'assert.equal(handleNextChunkError(error, options), false);',
+        'const offNext = installNextRouterChunkReload({',
+        '  on() { assert.fail("unexpected Next.js SSR subscription"); },',
+        '  off() { assert.fail("unexpected Next.js SSR unsubscribe"); },',
+        '}, options);',
+        'assert.equal(typeof offNext, "function");',
+        "offNext();",
+        "offNext();",
       ]);
     }
 
@@ -223,6 +240,7 @@ try {
           'new ChunkReloadRspackPlugin({ enabled: "false" });',
           'import { handleRouteChunkError } from "chunk-reload/react-router";',
           'import { handleTanStackRouterChunkError } from "chunk-reload/tanstack-router";',
+          'import { handleNextChunkError, installNextRouterChunkReload } from "chunk-reload/next";',
           'import { installNuxtChunkReload } from "chunk-reload/nuxt";',
           'import { createAngularChunkErrorHandler } from "chunk-reload/angular";',
           'import type { AngularChunkErrorHandlerOptions } from "chunk-reload/angular";',
@@ -260,6 +278,14 @@ try {
           "};",
           "const stopNuxt: () => void = installNuxtChunkReload(nuxtApp, routeOptions);",
           "stopNuxt();",
+          'const nextRecovered: boolean = handleNextChunkError(new Error("chunk"), routeOptions);',
+          "void nextRecovered;",
+          "declare const nextRouterEvents: {",
+          '  on(event: "routeChangeError", handler: (error: unknown) => void): void;',
+          '  off(event: "routeChangeError", handler: (error: unknown) => void): void;',
+          "};",
+          "const stopNext: () => void = installNextRouterChunkReload(nextRouterEvents, routeOptions);",
+          "stopNext();",
           "const angularOptions: AngularChunkErrorHandlerOptions = {",
           "  ...routeOptions,",
           "  onError: (error: unknown) => { void error; },",
