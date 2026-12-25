@@ -276,7 +276,9 @@ errors to `onError` (defaults to `console.error`). See the
 [Angular guide](docs/angular.md) for standalone and NgModule setup, deploy
 IDs, SSR and recovery testing.
 
-See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
+See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit, SolidJS, and Angular.
+
+See the [SolidJS and SolidStart guide](docs/solid.md) for Vite/Vinxi setup, client-only installation, and `<ErrorBoundary>` fallback handling.
 
 ### Astro
 

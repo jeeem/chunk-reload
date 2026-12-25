@@ -154,6 +154,10 @@ Add this import at the top of `src/hooks.client.ts`.
 import "chunk-reload/install"
 ```
 
+## SolidJS and SolidStart
+
+For SolidJS SPAs and SolidStart client entries, add `import "chunk-reload/install"` at the top of `src/index.tsx` or `src/entry-client.tsx` (or wire `chunkReloadPlugin()` from `chunk-reload/vite` for client production HTML builds). See the [SolidJS and SolidStart guide](solid.md) for SSR boundaries and `<ErrorBoundary>` handling with `isChunkLoadFailure`.
+
 ## Angular
 
 In `src/main.ts`, call the installer before your existing `bootstrapApplication()` call.
