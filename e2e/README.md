@@ -25,6 +25,12 @@ The Webpack fixture builds production bundles with `chunk-reload/webpack` and
 to the other. It checks the actual 404, the one reload and successful retry,
 and separately tests a chunk missing from the same deploy on both attempts.
 
+The esbuild fixture builds two code-split production bundles with
+`chunk-reload/esbuild`, then switches a local server from one output
+directory to the other. It checks the stale hashed chunk's 404, the one
+reload into the new deploy ID and successful retry, and separately tests a
+chunk missing from the same deploy on both attempts.
+
 The Vite deploy-swap fixture builds two real production bundles using
 `chunk-reload/vite`, then switches the local server's document root. It verifies
 the stale hashed chunk's 404 and `vite:preloadError`, one reload into the new
