@@ -20,6 +20,11 @@ visit must recover on one reload, while a persistent 404 must reach the app's
 error handler instead of reloading again. No browser dependencies are needed
 for the root `npm test`.
 
+`react-recovery.spec.js` runs a local React fixture from `react-app/` on the
+same Vite preview server. A 404 from a `React.lazy` import triggers one reload
+through `ChunkReloadBoundary` from `chunk-reload/react`. The second document
+must render the lazy component or, for a persistent 404, the boundary fallback.
+
 The Webpack fixture builds production bundles with `chunk-reload/webpack` and
 `html-webpack-plugin`, then switches a local server from one output directory
 to the other. It checks the actual 404, the one reload and successful retry,
