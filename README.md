@@ -85,7 +85,7 @@ Pass `{ deployId: "release-42" }` to override the compilation hash, for
 example for HTML-only releases. Use `install: false` to keep your own
 installer or `enabled: false` to disable both changes.
 
-See the [Webpack plugin guide](docs/webpack-plugin.md) for shared configuration and the [Rspack plugin guide](docs/rspack-plugin.md) for a local deploy-swap check.
+See the [Webpack plugin guide](docs/webpack-plugin.md) for shared configuration, the [Rspack plugin guide](docs/rspack-plugin.md) for a local deploy-swap check, and the [Module Federation guide](docs/module-federation.md) for micro-frontend setups.
 
 ### esbuild client builds
 
