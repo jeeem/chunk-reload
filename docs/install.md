@@ -4,7 +4,7 @@
 npm install chunk-reload
 ```
 
-Import the installer once at the top of your client entry point:
+Import the installer once at the top of your app's client entry file:
 
 - **Vite (`src/main.ts` or `src/main.tsx`):**
   ```ts
