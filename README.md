@@ -276,7 +276,9 @@ errors to `onError` (defaults to `console.error`). See the
 [Angular guide](docs/angular.md) for standalone and NgModule setup, deploy
 IDs, SSR and recovery testing.
 
-See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
+See the [framework recipes](docs/framework-recipes.md) for Next.js, Remix / React Router v7, Vue 3, Nuxt, SvelteKit and Angular.
+
+See the [Remix and React Router v7 guide](docs/remix.md) for Vite SSR setup, `app/entry.client.tsx`, and root `ErrorBoundary` recovery.
 
 ### Astro
 

@@ -154,6 +154,10 @@ Add this import at the top of `src/hooks.client.ts`.
 import "chunk-reload/install"
 ```
 
+## Remix and React Router v7
+
+For Remix (Vite) and React Router v7 framework mode, register `installChunkReload()` in `app/entry.client.tsx` and forward caught route errors in your root `ErrorBoundary` using `handleRouteChunkError()` from `chunk-reload/react-router`. See the [Remix and React Router v7 guide](remix.md) for full SSR setup and caching recommendations.
+
 ## Angular
 
 In `src/main.ts`, call the installer before your existing `bootstrapApplication()` call.
