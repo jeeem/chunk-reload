@@ -47,3 +47,10 @@ app's error handler without reloading again.
 `<meta name="deploy-id">` values (deploy-1 to deploy-2 to deploy-3), confirms an
 unchanged deploy ID still blocks a second reload, and checks that a v1 to v2 to
 v1 blue/green ping-pong stops after two reloads.
+
+The Service Worker fixture opens cached HTML, makes its old lazy chunk return
+404, and stages a new worker in the waiting state. It verifies that
+`chunk-reload/sw` checks for updates, sends `SKIP_WAITING`, and reloads into the
+new deploy. The activated worker serves the new chunk from its cache. One later
+miss on the new deploy allows a fresh update check and reload. If the miss
+persists on that deploy, it reaches the page without another check or reload.
