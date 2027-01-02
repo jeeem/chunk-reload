@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import { chunkReloadRollupPlugin } from "../dist/rollup.js";
 
 test("package.json exports ./rollup subpath and keeps rollup as an optional peer", () => {
@@ -52,6 +53,70 @@ test("injects deterministic deploy ID into JS entry chunks and HTML assets and p
     bundle1["index.html"].source.includes(`<head><meta name="deploy-id" content="${jsMatch[1]}"><title>App</title>`),
   );
   assert.equal(bundle1["main.js"].code, bundle2["main.js"].code);
+});
+
+test("both hooks preserve a shebang, comments and the full directive prologue", () => {
+  const plugin = chunkReloadRollupPlugin({ deployId: "v1", defineGlobal: true });
+  const ctx = { getModuleInfo: () => ({ isEntry: true }) };
+  for (const prefix of [
+    "'use strict';",
+    '#!/usr/bin/env node\r\n"use strict";',
+    '/* banner */ "use client";\n// entry\n"use strict"',
+  ]) {
+    const code = prefix + "\nfunction check() { return this; }\ncheck();";
+    const transformed = plugin.transform?.call(ctx, code, "entry.js");
+    assert.ok(transformed && transformed.code.startsWith(prefix + '\nimport "chunk-reload/install";'));
+
+    const entry = { type: "chunk" as const, isEntry: true, code };
+    plugin.generateBundle?.({}, { "entry.js": entry });
+    assert.ok(entry.code.startsWith(prefix + '\nif(typeof window'));
+    assert.equal(runInNewContext(entry.code), undefined, "the function still runs in strict mode");
+  }
+});
+
+test("keeps a bare shebang on its own line and does not duplicate an existing installer", () => {
+  const plugin = chunkReloadRollupPlugin();
+  const ctx = { getModuleInfo: () => ({ isEntry: true }) };
+  const entry = plugin.transform?.call(ctx, "#!/usr/bin/env node", "entry.js");
+  assert.ok(entry && entry.code.startsWith('#!/usr/bin/env node\nimport "chunk-reload/install";'));
+  assert.equal(plugin.transform?.call(ctx, "import 'chunk-reload/install';\nstart();", "entry.js"), null);
+});
+
+test("a leading string expression is not a directive", () => {
+  const code = '"hello"\n  + name;';
+  const entry = { type: "chunk" as const, isEntry: true, code };
+  chunkReloadRollupPlugin().generateBundle?.({}, { "main.js": entry });
+  assert.ok(entry.code.endsWith(code));
+});
+
+test("meta-only mode decodes UTF-8 HTML without changing the entry or binary assets", () => {
+  const plugin = chunkReloadRollupPlugin({ deployId: "v2", defineGlobal: false, injectMeta: true });
+  const bytes = new TextEncoder().encode("<head><title>Café ☕</title></head>");
+  const bundle = {
+    "main.js": { type: "chunk" as const, isEntry: true, code: "run();" },
+    "index.html": { type: "asset" as const, source: bytes },
+    "page.html": { type: "asset" as const, source: "<p>no head</p>" },
+    "file.bin": { type: "asset" as const, source: bytes },
+  };
+  plugin.generateBundle?.({}, bundle);
+  const tag = '<meta name="deploy-id" content="v2">';
+  assert.equal(bundle["main.js"].code, "run();");
+  assert.equal(bundle["index.html"].source, "<head>" + tag + "<title>Café ☕</title></head>");
+  assert.equal(bundle["page.html"].source, tag + "<p>no head</p>");
+  assert.equal(bundle["file.bin"].source, bytes);
+});
+
+test("a blank deployId uses the fingerprint and HTML alone has no fingerprint", () => {
+  const html = { type: "asset" as const, source: "<head></head>" };
+  chunkReloadRollupPlugin().generateBundle?.({}, { "index.html": html });
+  assert.equal(html.source, "<head></head>");
+
+  const chunk = { type: "chunk" as const, isEntry: true, code: "run();" };
+  const copy = { ...chunk };
+  chunkReloadRollupPlugin({ deployId: " \t " }).generateBundle?.({}, { "entry.js": chunk });
+  chunkReloadRollupPlugin().generateBundle?.({}, { "entry.js": copy });
+  assert.match(chunk.code, /__CHUNK_RELOAD_DEPLOY_ID="[0-9a-f]{16}"/);
+  assert.equal(chunk.code, copy.code);
 });
 
 test("escapes custom deployId safely in both JS global and HTML meta tag", () => {

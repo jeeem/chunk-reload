@@ -42,6 +42,37 @@ export interface RollupPluginLike {
 
 const INSTALL_IMPORT = 'import "chunk-reload/install";\n';
 
+/** Keep the hashbang first and any directives (including "use strict") effective. */
+function insertAfterPrologue(code: string, snippet: string): string {
+  const hashbang = /^#![^\r\n\u2028\u2029]*(?:\r\n?|[\n\u2028\u2029])?/.exec(code);
+  let pos = hashbang?.[0].length ?? 0;
+  const trivia = /(?:\s+|\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/)*/y;
+  const literal = /(?:"(?:[^"\\\r\n]|\\(?:\r\n|[\s\S]))*"|'(?:[^'\\\r\n]|\\(?:\r\n|[\s\S]))*')/y;
+  while (pos < code.length) {
+    trivia.lastIndex = pos;
+    trivia.exec(code);
+    literal.lastIndex = trivia.lastIndex;
+    if (!literal.exec(code)) break;
+
+    trivia.lastIndex = literal.lastIndex;
+    const gap = trivia.exec(code)![0];
+    const next = trivia.lastIndex;
+    if (code[next] === ";") {
+      pos = next + 1;
+    } else {
+      // With no semicolon a continuation such as "text" + value is not a directive.
+      const continuation = /^(?:[.([*/%<>=&|^?`]|\+(?!\+)|-(?!-)|!=|in\b|instanceof\b)/;
+      if (next < code.length && (
+        !/[\r\n\u2028\u2029]/.test(gap) || continuation.test(code.slice(next))
+      )) break;
+      pos = literal.lastIndex;
+    }
+  }
+  const prefix = code.slice(0, pos);
+  const separator = prefix && !/[\r\n\u2028\u2029]$/.test(prefix) ? "\n" : "";
+  return prefix + separator + snippet + code.slice(pos);
+}
+
 function fingerprint(bundle: RollupOutputBundle): string {
   const hash = createHash("sha256");
   let hasNonHtml = false;
@@ -111,7 +142,7 @@ export function chunkReloadRollupPlugin({
     plugin.transform = function transform(code: string, id: string) {
       if (!this.getModuleInfo?.(id)?.isEntry) return null;
       if (code.includes("chunk-reload/install")) return null;
-      return { code: `${INSTALL_IMPORT}${code}`, map: null };
+      return { code: insertAfterPrologue(code, INSTALL_IMPORT), map: null };
     };
   }
 
@@ -123,15 +154,18 @@ export function chunkReloadRollupPlugin({
       const snippet = `if(typeof window!=="undefined")window.__CHUNK_RELOAD_DEPLOY_ID=${escapeJsString(id)};\n`;
       for (const output of Object.values(bundle)) {
         if (output.type === "chunk" && output.isEntry) {
-          output.code = `${snippet}${output.code}`;
+          output.code = insertAfterPrologue(output.code, snippet);
         }
       }
     }
 
     if (injectMeta) {
       for (const [name, output] of Object.entries(bundle)) {
-        if (output.type === "asset" && name.endsWith(".html") && typeof output.source === "string") {
-          output.source = injectDeployMeta(output.source, id);
+        if (output.type === "asset" && name.endsWith(".html")) {
+          const html = typeof output.source === "string"
+            ? output.source
+            : Buffer.from(output.source).toString("utf8");
+          output.source = injectDeployMeta(html, id);
         }
       }
     }
