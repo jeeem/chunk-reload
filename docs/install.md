@@ -83,6 +83,28 @@ installChunkReload({
 before `location.reload()`. If it throws, the error is ignored and the reload
 still runs.
 
+## Preserve unsaved form inputs
+
+To preserve unsaved form inputs across a guarded reload, use `createFormStatePreserver` (or `saveFormState` / `restoreFormState`) from `chunk-reload/form-state` with `onBeforeReload`:
+
+```ts
+import { installChunkReload } from "chunk-reload"
+import { createFormStatePreserver } from "chunk-reload/form-state"
+
+const formState = createFormStatePreserver()
+formState.restore()
+
+installChunkReload({
+  onBeforeReload: () => {
+    formState.save()
+  },
+})
+```
+
+Call `restore()` once the form is mounted. Each snapshot is consumed once, must match the current path and query, and expires after 60 seconds by default.
+
+Password, file and hidden inputs, controls with `autocomplete="off"` and fields inside `[data-chunk-reload-ignore]` are skipped. Mark any other sensitive fields with `data-chunk-reload-ignore` or exclude them with `shouldIgnore`. Without a DOM or usable `sessionStorage`, saving and restoring return `false`.
+
 ## Classify without reloading
 
 To classify an error in your own logger without installing the reload listener,

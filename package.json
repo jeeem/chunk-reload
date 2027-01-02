@@ -87,6 +87,10 @@
       "types": "./dist/version.d.ts",
       "import": "./dist/version.js"
     },
+    "./form-state": {
+      "types": "./dist/form-state.d.ts",
+      "import": "./dist/form-state.js"
+    },
     "./sw": {
       "types": "./dist/sw.d.ts",
       "import": "./dist/sw.js"
@@ -106,6 +110,7 @@
   },
   "typesVersions": {
     "*": {
+      "form-state": ["dist/form-state.d.ts"],
       "next": ["dist/next.d.ts"],
       "nuxt": ["dist/nuxt.d.ts"],
       "esbuild": ["dist/esbuild.d.ts"],
