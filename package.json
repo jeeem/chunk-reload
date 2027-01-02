@@ -1,6 +1,6 @@
 {
   "name": "chunk-reload",
-  "version": "0.6.0",
+  "version": "0.8.1",
   "description": "Reload a browser tab once when a JavaScript chunk 404s after a deploy.",
   "type": "module",
   "license": "MIT",
@@ -16,13 +16,16 @@
     "nextjs",
     "vite-preload-error",
     "rspack",
+    "esbuild",
     "vue",
     "vue-router",
     "react",
     "react-router",
+    "tanstack-router",
     "angular",
     "svelte",
     "sveltekit",
+    "nuxt",
     "version-check",
     "service-worker",
     "workbox"
@@ -52,6 +55,14 @@
       "types": "./dist/webpack.d.ts",
       "import": "./dist/webpack.js"
     },
+    "./rspack": {
+      "types": "./dist/rspack.d.ts",
+      "import": "./dist/rspack.js"
+    },
+    "./esbuild": {
+      "types": "./dist/esbuild.d.ts",
+      "import": "./dist/esbuild.js"
+    },
     "./svelte": {
       "types": "./dist/svelte.d.ts",
       "import": "./dist/svelte.js"
@@ -76,6 +87,10 @@
       "types": "./dist/version.d.ts",
       "import": "./dist/version.js"
     },
+    "./form-state": {
+      "types": "./dist/form-state.d.ts",
+      "import": "./dist/form-state.js"
+    },
     "./sw": {
       "types": "./dist/sw.d.ts",
       "import": "./dist/sw.js"
@@ -88,14 +103,18 @@
       "types": "./dist/angular.d.ts",
       "import": "./dist/angular.js"
     },
-    "./form-state": {
-      "types": "./dist/form-state.d.ts",
-      "import": "./dist/form-state.js"
+    "./nuxt": {
+      "types": "./dist/nuxt.d.ts",
+      "import": "./dist/nuxt.js"
     }
   },
   "typesVersions": {
     "*": {
-      "next": ["dist/next.d.ts"]
+      "form-state": ["dist/form-state.d.ts"],
+      "next": ["dist/next.d.ts"],
+      "nuxt": ["dist/nuxt.d.ts"],
+      "esbuild": ["dist/esbuild.d.ts"],
+      "rspack": ["dist/rspack.d.ts"]
     }
   },
   "sideEffects": [
@@ -108,6 +127,7 @@
     "build": "tsc",
     "prepare": "tsc",
     "prepublishOnly": "npm test",
+    "smoke:pack": "node scripts/smoke-pack.mjs",
     "test": "npm run build && node --test test/*.test.ts"
   },
   "publishConfig": {
@@ -117,6 +137,7 @@
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.33",
     "@types/react-test-renderer": "^18.3.2",
+    "esbuild": "^0.28.2",
     "react": "^18.3.1",
     "react-test-renderer": "^18.3.1",
     "typescript": "^5.7.2",
@@ -127,6 +148,7 @@
     "webpack": "^5.0.0",
     "html-webpack-plugin": "^5.0.0",
     "@rspack/core": "^1.7.12 || ^2.0.0",
+    "esbuild": ">=0.17.0",
     "vue-router": ">=4.0.0",
     "react": ">=18.0.0",
     "next": "*",
@@ -143,6 +165,9 @@
       "optional": true
     },
     "@rspack/core": {
+      "optional": true
+    },
+    "esbuild": {
       "optional": true
     },
     "vue-router": {
